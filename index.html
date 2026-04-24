@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Game Hub</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0b1020;
+    color:white;
+}
+
+/* экраны */
+.screen{
+    display:none;
+    padding:15px;
+    padding-bottom:80px;
+}
+.active{display:block;}
+
+/* заголовок */
+h2{
+    text-align:center;
+}
+
+/* кнопки */
+button{
+    background:#2563eb;
+    border:none;
+    padding:14px;
+    margin:6px 0;
+    color:white;
+    border-radius:12px;
+    font-size:16px;
+    width:100%;
+}
+
+/* нижнее меню */
+#nav{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    background:#0f172a;
+    display:flex;
+    justify-content:space-around;
+    padding:10px 0;
+    border-top:1px solid #1e293b;
+}
+
+#nav button{
+    width:20%;
+    background:transparent;
+    font-size:20px;
+}
+
+/* карточки */
+.card{
+    background:rgba(255,255,255,0.06);
+    padding:12px;
+    margin:8px 0;
+    border-radius:12px;
+    text-align:center;
+}
+
+/* toast */
+#toast{
+    position:fixed;
+    bottom:70px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#111827;
+    padding:10px 15px;
+    border-radius:10px;
+    opacity:0;
+    transition:0.3s;
+}
+.show{opacity:1;}
+</style>
+</head>
+
+<body>
+
+<div id="toast"></div>
+
+<!-- МЕНЮ -->
+<div id="menu" class="screen active">
+<h2>🎮 Game Hub</h2>
+
+<div class="card"><button onclick="openScreen('clicker')">🖱️ Кликер</button></div>
+<div class="card"><button onclick="openScreen('quiz')">❓ Викторина</button></div>
+<div class="card"><button onclick="openScreen('guess')">🎲 Угадай число</button></div>
+</div>
+
+<!-- КЛИКЕР -->
+<div id="clicker" class="screen">
+<h2>Кликер</h2>
+<p id="count">0</p>
+<button onclick="clicker()">Клик</button>
+</div>
+
+<!-- ВИКТОРИНА -->
+<div id="quiz" class="screen">
+<h2>Викторина</h2>
+<p id="q"></p>
+<button onclick="answer(true)">A</button>
+<button onclick="answer(false)">B</button>
+</div>
+
+<!-- УГАДАЙ -->
+<div id="guess" class="screen">
+<h2>Угадай число</h2>
+<button onclick="guess(1)">1</button>
+<button onclick="guess(2)">2</button>
+<button onclick="guess(3)">3</button>
+<button onclick="guess(4)">4</button>
+<button onclick="guess(5)">5</button>
+</div>
+
+<!-- ПРОФИЛЬ -->
+<div id="profile" class="screen">
+<h2>👤 Профиль</h2>
+
+<p>⏱ Время: <span id="time">0</span> сек</p>
+<p>📊 Статус: <span id="status">Новичок</span></p>
+</div>
+
+<!-- НИЖНЕЕ МЕНЮ -->
+<div id="nav">
+<button onclick="openScreen('menu')">🏠</button>
+<button onclick="openScreen('clicker')">🖱️</button>
+<button onclick="openScreen('quiz')">❓</button>
+<button onclick="openScreen('profile')">👤</button>
+</div>
+
+<script>
+
+let click=0;
+
+/* вибрация */
+function vibro(){
+    if(navigator.vibrate) navigator.vibrate(50);
+}
+
+/* навигация */
+function openScreen(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    vibro();
+}
+
+/* toast */
+function toast(msg){
+    let t=document.getElementById("toast");
+    t.innerText=msg;
+    t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"),1500);
+}
+
+/* кликер */
+function clicker(){
+    click++;
+    document.getElementById("count").innerText=click;
+    toast("+1");
+}
+
+/* угадай */
+function guess(n){
+    let r=Math.floor(Math.random()*5)+1;
+    if(n===r) toast("🎉 Победа!");
+    else toast("❌ "+r);
+}
+
+/* викторина */
+let correct=true;
+
+function answer(a){
+    if(a===correct){
+        toast("✔ верно!");
+    }else{
+        toast("❌ ошибка");
+    }
+}
+
+/* профиль (время) */
+let start=localStorage.getItem("start")||Date.now();
+localStorage.setItem("start",start);
+
+function update(){
+    let sec=Math.floor((Date.now()-start)/1000);
+
+    document.getElementById("time").innerText=sec;
+
+    let status="Новичок";
+    if(sec>300) status="Игрок";
+    if(sec>900) status="Про";
+    if(sec>1800) status="Легенда";
+
+    document.getElementById("status").innerText=status;
+}
+
+setInterval(update,1000);
+
+</script>
+
+</body>
+</html>
